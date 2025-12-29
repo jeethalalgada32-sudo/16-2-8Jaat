@@ -1,0 +1,123 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background-color: #050505; color: white;
+    font-family: 'Outfit', sans-serif;
+    height: 100vh; overflow: hidden; /* Body scroll band, sirf list scroll hogi */
+}
+
+/* Backgrounds */
+.gradient-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at top left, #2b1055, transparent 60%),
+                radial-gradient(circle at bottom right, #1a0b2e, transparent 60%), #000;
+    z-index: -10;
+}
+.video-bg-container {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.5s;
+}
+body.show-video .video-bg-container { opacity: 1; z-index: 50; }
+#player { position: absolute; top:50%; left:50%; transform:translate(-50%,-50%); height:100vh; width:177.78vh; min-width:100vw; }
+.dark-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 51; display: none; }
+body.show-video .dark-overlay { display: block; }
+
+/* Helpers */
+.glass-card {
+    background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+.glass-btn {
+    background: rgba(255, 255, 255, 0.1); border: none; color: white; padding: 10px; border-radius: 50%;
+    width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;
+}
+
+/* Layout */
+.app-container { 
+    height: 100%; display: flex; flex-direction: column; 
+    padding-bottom: 90px; z-index: 10;
+}
+
+header { padding: 20px; text-align: center; flex-shrink: 0; }
+header h3 { font-weight: 700; letter-spacing: 1px; font-size: 22px; }
+
+/* Home & Search */
+.hero-section { padding: 20px 25px; margin-bottom: 10px; flex-shrink: 0; }
+.hero-section h1 { font-size: 36px; line-height: 1.1; font-weight: 700; }
+.gradient-text { background: linear-gradient(90deg, #e0aaff, #9d4edd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+.search-bar { 
+    display: flex; gap: 10px; margin: 0 20px 20px; padding: 8px 15px; 
+    border-radius: 50px; flex-shrink: 0; 
+}
+.search-bar input { flex: 1; background: transparent; border: none; color: white; outline: none; }
+.search-btn { background: #9d4edd; color: white; border: none; padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 12px; }
+
+.chips-container { 
+    display: flex; gap: 10px; overflow-x: auto; padding: 0 20px 20px; 
+    scrollbar-width: none; flex-shrink: 0; 
+}
+.chips-container button { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); color: #eee; padding: 8px 16px; border-radius: 20px; white-space: nowrap; }
+
+/* Lists - SCROLL FIX HERE 🛠️ */
+.view { 
+    display: none; 
+    flex: 1; 
+    overflow-y: auto; 
+    -webkit-overflow-scrolling: touch; /* Smooth scroll on iPhone */
+    padding: 0 20px 120px; /* Extra padding bottom */
+    min-height: 0; /* Important fix for scrolling */
+}
+.view.active { display: block; animation: fadeIn 0.3s ease; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.item-card { display: flex; align-items: center; gap: 15px; background: rgba(255, 255, 255, 0.03); padding: 12px; margin-bottom: 10px; border-radius: 12px; }
+.item-card img { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; }
+.item-info { flex: 1; overflow: hidden; }
+.item-info h4 { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-info p { font-size: 12px; color: #aaa; }
+.action-btn { background: none; border: none; color: #666; font-size: 18px; padding: 10px; }
+.action-btn.saved { color: #e0aaff; }
+
+/* Mini Player */
+.player-bar { position: fixed; bottom: 90px; left: 20px; right: 20px; height: 65px; border-radius: 16px; display: flex; align-items: center; padding: 0 15px; z-index: 50; }
+.play-btn-circle { width: 45px; height: 45px; background: white; color: black; border-radius: 50%; border: none; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+.progress-wrapper { position: absolute; bottom: 0; left: 15px; right: 15px; height: 3px; background: rgba(255,255,255,0.1); }
+#mini-progress { height: 100%; background: #e0aaff; width: 0%; border-radius: 3px; }
+
+/* Full Player */
+#full-player-view {
+    position: fixed; top: 100%; left: 0; width: 100%; height: 100%;
+    background: transparent; z-index: 100;
+    display: flex; flex-direction: column;
+    overflow-y: auto; 
+    transition: top 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    padding-bottom: 40px;
+}
+body.show-video #full-player-view { top: 0; }
+
+.full-player-header { padding: 40px 20px 10px; display: flex; justify-content: space-between; align-items: center; z-index: 60; flex-shrink: 0; }
+.video-spacer { flex-shrink: 0; height: 40vh; }
+.full-player-controls { margin: 0 20px; padding: 25px; border-radius: 25px; z-index: 60; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); flex-shrink: 0; }
+.full-info h2 { font-size: 24px; margin-bottom: 5px; }
+.full-info p { color: #ccc; margin-bottom: 20px; }
+.full-progress-container { height: 6px; background: rgba(255,255,255,0.2); border-radius: 10px; margin-bottom: 25px; }
+#full-progress { height: 100%; background: #e0aaff; width: 0%; border-radius: 10px; }
+.main-controls { display: flex; justify-content: space-between; align-items: center; padding: 0 10px; }
+.main-controls button { background: none; border: none; color: white; font-size: 28px; }
+.big-play-btn { width: 70px; height: 70px; background: white !important; color: black !important; border-radius: 50%; font-size: 30px !important; }
+
+/* Lyrics Card */
+.lyrics-card {
+    margin: 20px; background: linear-gradient(180deg, #be93e7 0%, #a476d6 100%);
+    border-radius: 20px; padding: 20px; color: #2e1a47; min-height: 300px; z-index: 60;
+}
+.lyrics-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 15px; opacity: 0.8; }
+#lyrics-text { font-size: 24px; font-weight: 700; line-height: 1.5; white-space: pre-wrap; }
+
+/* Navbar */
+.navbar { position: fixed; bottom: 20px; left: 20px; right: 20px; height: 60px; border-radius: 20px; display: flex; justify-content: space-around; align-items: center; z-index: 60; }
+.nav-item { background: none; border: none; color: #777; font-size: 20px; }
+.nav-item.active { color: #e0aaff; }
